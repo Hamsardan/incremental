@@ -31,6 +31,8 @@ class Settings:
     chunk_overlap: int = int(os.getenv("CHUNK_OVERLAP", "100"))
     retrieval_k: int = int(os.getenv("RETRIEVAL_K", "8"))
     history_window: int = int(os.getenv("HISTORY_WINDOW", "6"))
+    users_db: Path = path("USERS_DB", "storage/users.db")
+
 
 
 

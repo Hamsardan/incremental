@@ -81,6 +81,25 @@ def get_review(review_id):
 
     return row
 
+def list_pending_reviews():
+    with sqlite3.connect(DB_PATH) as conn:
+        rows = conn.execute("""
+            SELECT review_id, claim_id, thread_id, created_at
+            FROM reviews
+            WHERE status = 'pending_review'
+            ORDER BY created_at DESC
+        """).fetchall()
+
+    return [
+        {
+            "review_id": row[0],
+            "claim_id": row[1],
+            "thread_id": row[2],
+            "created_at": row[3]
+        }
+        for row in rows
+    ]
+
 def save_audit(claim_id, review_id, reviewer_id, decision, reason, old_status, new_status):
     with sqlite3.connect(DB_PATH) as conn:
         conn.execute("""
