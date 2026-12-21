@@ -88,6 +88,8 @@ def run_assessment(claim_id: str, role: str):
 
     try:
         for update in graph.stream(initial_state, config=config, stream_mode="updates"):
+            if "__interrupt__" in update:
+                break
             for node_name, node_output in update.items():
                 duration = round(time.perf_counter() - start, 3)
 
