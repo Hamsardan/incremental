@@ -35,6 +35,7 @@ class QueryRequest(BaseModel):
 
 class ClaimReviewRequest(BaseModel):
     question: str
+    claim_id: str | None = None
 
 
 class ReviewDecision(BaseModel):
@@ -74,7 +75,6 @@ def require_reviewer(user=Depends(get_current_user)):
         raise HTTPException(status_code=403, detail="Reviewer access required")
 
     return user
-
 
 
 # ---------- Authentication ----------
@@ -121,7 +121,6 @@ def session_messages(session_id: str, user=Depends(get_current_user)):
 
     return {"messages": get_history(session_id)}
 
-
 # ---------- Knowledge RAG ----------
 
 @app.post("/knowledge/query")
@@ -137,14 +136,12 @@ def knowledge_query(request: QueryRequest, user=Depends(get_current_user)):
         user["user_id"]
     )
 
-
 # ---------- Gemini Tool Agent ----------
 
 @app.post("/claims/review")
 def claims_review(request: ClaimReviewRequest, user=Depends(get_current_user)):
 
-    return review_claim(request.question)
-
+    return review_claim(request.question, claim_id=request.claim_id)
 
 # ---------- LangGraph Assessment ----------
 

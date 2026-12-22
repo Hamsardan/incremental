@@ -49,12 +49,10 @@ def retrieve_evidence(state):
     store = get_store()
     documents = store.get_by_ids(store.get(include=[])["ids"])
 
-    # Filter retrieval
     allowed = filter_documents(documents, state["role"])
 
     results = hybrid_retrieve(query, allowed, k=8)
 
-    # Filter final results as well because dense retrieval is unrestricted
     results = filter_documents(results, state["role"])
 
     return {

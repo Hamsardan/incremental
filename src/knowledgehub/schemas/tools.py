@@ -9,12 +9,10 @@ DamageType = Literal["front_bumper", "rear_bumper", "windscreen", "rear_door", "
 class ClaimRequest(BaseModel):
     claim_id: str = Field(pattern=r"^CLM-\d{4}$")
 
-
 class CoverageRequest(BaseModel):
     policy_number: str = Field(pattern=r"^POLICY-\d{4}$")
     incident_date: date
     damage_type: DamageType
-
 
 class EstimateRequest(BaseModel):
     damage_type: DamageType

@@ -199,8 +199,7 @@ def _claim_id_picker(key_prefix, default_claim="CLM-1004"):
 # ---------- Login / Signup ----------
 
 def login_page():
-    st.title("KnowledgeHub — Northstar Claims Assistant")
-    st.caption("Motor claims knowledge assistant, tool agent, and human-in-the-loop assessment workbench.")
+    st.title("KnowledgeHub — Claims Assistant")
 
     col_left, _ = st.columns([1.2, 1])
     with col_left:
@@ -387,16 +386,25 @@ def tool_agent_page():
             st.warning("Please enter a question.")
         else:
             with st.spinner("Calling claim, policy, and rate-card tools..."):
-                result = call("POST", "/claims/review", {"question": question.strip()})
+                result = call(
+                    "POST",
+                    "/claims/review",
+                    {"question": question.strip(), "claim_id": claim_id},
+                )
             if result:
                 st.session_state.tool_agent_history.insert(
                     0,
-                    {"question": question.strip(), "answer": result.get("answer", "")},
+                    {
+                        "claim_id": claim_id,
+                        "question": question.strip(),
+                        "answer": result.get("answer", ""),
+                    },
                 )
 
     for idx, entry in enumerate(st.session_state.tool_agent_history):
         with st.container(border=True):
-            st.markdown(f"**Q:** {entry['question']}")
+            claim_prefix = f"`{entry['claim_id']}` · " if entry.get("claim_id") else ""
+            st.markdown(f"{claim_prefix}**Q:** {entry['question']}")
             st.divider()
             st.markdown(entry["answer"] or "_No response returned._")
 

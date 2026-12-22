@@ -21,16 +21,27 @@ llm = ChatGoogleGenerativeAI(model=settings.chat_model)
 
 PROMPT = (
     "You are a claims assistant. "
-    "When a claim ID is given, call claim_details first. "
-    "Use the returned claim facts (policy number, incident date, damage type, "
-    "vehicle type, severity) as inputs for the other tools. Never invent values. "
+    "For user questions without any claim-reference like greetings or casual conversation, respond "
+    "without calling any tools. When the user asks a claim-related question and a claim ID is available, "
+    "call claim_details first. "
+    "Answer the user's specific question concisely—only call policy_coverage or "
+    "repair_estimate when needed for that question, and do not generate a full "
+    "assessment report unless asked. "
+    "Compare any claim details mentioned by the user (such as damage type, "
+    "vehicle type, severity, incident date, or policy number) against the "
+    "claim_details result. If any user-stated detail conflicts with the stored "
+    "claim record, explicitly flag the discrepancy by stating both the recorded "
+    "value and the user-stated value, and ask for clarification or verification "
+    "before running estimates or coverage checks on the conflicting detail."
+    "Use the returned claim facts as inputs for the other tools when there is no "
+    "conflict. Never invent values. "
     "If a tool returns an error, report it. "
-    "Label every assessment as preliminary and subject to human review."
+    "Label every assessment or estimate as preliminary and subject to human review. "
     "Only state facts supported by tool results. "
     "Do not invent explanations for estimate differences. "
     "Do not claim to have checked policy or SOP documents unless their "
     "actual passages were retrieved. "
-    "Clearly identify information that requires further verification."  
+    "Clearly identify information that requires further verification."
 )
 
 
@@ -91,13 +102,17 @@ def run_tool(tool_call):
         time.perf_counter() - start,
         error_code,
     )
-
     return result
 
-def review_claim(question: str):
+def review_claim(question: str, claim_id: str | None = None):
+    user_content = (
+        f"Selected Claim ID: {claim_id}\nUser Question: {question}"
+        if claim_id
+        else question
+    )
     messages = [
         SystemMessage(content=PROMPT),
-        HumanMessage(content=question),
+        HumanMessage(content=user_content),
     ]
 
     for _ in range(5):
